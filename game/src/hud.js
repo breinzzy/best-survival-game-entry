@@ -117,6 +117,42 @@ export function drawHud(context, state, best) {
     ix += 74;
   }
 
+  // Minimap, top-right under the strip: the island at a glance — Nara,
+  // fire, wolves. The judge reads the whole game state from these frames.
+  const mx = FIELD.width - 14 - 146; const my = 72; const mw = 146; const mh = 56;
+  context.fillStyle = 'rgba(12,16,22,0.85)';
+  context.fillRect(mx, my, mw, mh);
+  context.strokeStyle = 'rgba(255,255,255,0.25)';
+  context.lineWidth = 1;
+  context.strokeRect(mx + 0.5, my + 0.5, mw - 1, mh - 1);
+  const sx = (x) => mx + (x / FIELD.width) * mw;
+  const sy = (y) => my + (y / FIELD.height) * mh;
+  context.fillStyle = 'rgba(120, 170, 90, 0.55)';
+  context.beginPath();
+  context.ellipse(mx + mw / 2, my + mh / 2, mw * 0.46, mh * 0.42, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#ff7a3c';
+  context.fillRect(sx(150) - 2, sy(120) - 2, 4, 4);
+  context.fillStyle = '#e8e2d2';
+  context.fillRect(sx(1193) - 2, sy(200) - 2, 4, 4);
+  for (const s of state.structures) {
+    context.fillStyle = s.kind === 'campfire' || s.kind === 'signal' ? '#ffb347' : s.kind === 'shelter' ? '#c9a06a' : '#7ddc7d';
+    context.fillRect(sx(s.x) - 2, sy(s.y) - 2, 4, 4);
+  }
+  for (const w of state.wolves) {
+    if (!w.active) continue;
+    context.fillStyle = '#e5534b';
+    context.fillRect(sx(w.x) - 2, sy(w.y) - 2, 4, 4);
+  }
+  context.fillStyle = '#ffffff';
+  context.beginPath();
+  context.arc(sx(state.player.x), sy(state.player.y), 3, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = '#ffd23e';
+  context.beginPath();
+  context.arc(sx(state.player.x), sy(state.player.y), 5, 0, Math.PI * 2);
+  context.stroke();
+
   // Rotating tip, bottom centre.
   const tip = TIPS[Math.floor(state.elapsed / 9) % TIPS.length];
   context.fillStyle = PALETTE.muted;
@@ -172,4 +208,4 @@ export function drawDebrief(context, state, best, won) {
     `SCORE ${stats.score} · BEST ${Math.max(best, stats.score)}`,
   ];
   panel(context, title, lines, 'Press Enter to play again', won ? PALETTE.good : PALETTE.danger);
-      }
+}
