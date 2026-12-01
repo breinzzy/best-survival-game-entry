@@ -5,6 +5,7 @@
 
 import { FIELD, FONT, PALETTE } from './config.js';
 import { daylightFactor, isNight } from './daynight.js';
+import { drawAsh } from './ash.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -272,9 +273,10 @@ export function createRenderer(canvas) {
     for (const wolf of state.wolves) if (wolf.active) drawWolf(wolf);
     drawPlayer(state);
     drawNight(state);
+    drawAsh(context, state.elapsed);
   }
 
   resize();
   window.addEventListener('resize', resize);
   return { drawWorld, text, circle, resize, context, view: () => view };
-}
+      }
