@@ -88,7 +88,7 @@ export function stageShot(name, world) {
       return input;
     });
     world.setTime(4, DAYLIGHT + 1);
-    runSteps(world, 9, (s) => fightPilot(s));
+    runSteps(world, 3, (s) => fightPilot(s));
     return { screen: SCREEN_PLAY, best: 0 };
   }
   if (name === 'rescue') {
@@ -99,6 +99,10 @@ export function stageShot(name, world) {
       else if (!s.structures.some((x) => x.kind === 'shelter')) input.buildShelter = true;
       return input;
     });
+    // Day 4 night: fight the pack first, so the debrief shows real wolf kills.
+    world.setTime(4, DAYLIGHT + 1);
+    runSteps(world, 12, (s) => fightPilot(s));
+    for (const w of state.wolves) w.active = false;
     world.setTime(5, 8);
     runSteps(world, 20, (s) => gatherPilot(s, ['tree', 'rock']));
     runSteps(world, 4, (s) => {
@@ -119,6 +123,10 @@ export function stageShot(name, world) {
     return { screen: over ? SCREEN_OVER : SCREEN_PLAY, best: 0 };
   }
   // Dawn / title: a few seconds of the island breathing behind the panel.
+  // Nara stands by the lighthouse, clear of the panel, so the title frame
+  // shows the hero as well as the island.
+  state.player.x = 1060;
+  state.player.y = 390;
   for (let i = 0; i < 4 / SAMPLE; i += 1) world.step(SAMPLE, blankInput(), true);
   return { screen: SCREEN_TITLE, best: 0 };
-          }
+}
