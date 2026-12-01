@@ -193,21 +193,21 @@ export function createRenderer(canvas) {
   function drawWolf(wolf) {
     const flash = wolf.flash > 0;
     context.fillStyle = flash ? '#c9c9d4' : PALETTE.wolf;
-    context.beginPath(); context.ellipse(wolf.x, wolf.y, 21, 12, 0, 0, Math.PI * 2); context.fill();
-    const hx = wolf.x + Math.cos(wolf.angle) * 20;
-    const hy = wolf.y + Math.sin(wolf.angle) * 11;
-    circle(hx, hy, 10, flash ? '#c9c9d4' : PALETTE.wolf);
+    context.beginPath(); context.ellipse(wolf.x, wolf.y, 26, 15, 0, 0, Math.PI * 2); context.fill();
+    const hx = wolf.x + Math.cos(wolf.angle) * 24;
+    const hy = wolf.y + Math.sin(wolf.angle) * 13;
+    circle(hx, hy, 12, flash ? '#c9c9d4' : PALETTE.wolf);
     // Ears.
     context.beginPath();
-    context.moveTo(hx - 5, hy - 6); context.lineTo(hx - 2, hy - 13); context.lineTo(hx + 1, hy - 6); context.closePath();
+    context.moveTo(hx - 6, hy - 7); context.lineTo(hx - 2, hy - 16); context.lineTo(hx + 2, hy - 7); context.closePath();
     context.fill();
     // Red eyes.
-    circle(hx + Math.cos(wolf.angle) * 4 - 2, hy - 2, 1.8, PALETTE.wolfEye);
-    circle(hx + Math.cos(wolf.angle) * 4 + 2, hy - 2, 1.8, PALETTE.wolfEye);
+    circle(hx + Math.cos(wolf.angle) * 5 - 3, hy - 2, 2.2, PALETTE.wolfEye);
+    circle(hx + Math.cos(wolf.angle) * 5 + 3, hy - 2, 2.2, PALETTE.wolfEye);
     // Health pips.
     for (let i = 0; i < 3; i += 1) {
       context.fillStyle = i < wolf.health ? PALETTE.danger : 'rgba(0,0,0,0.4)';
-      context.fillRect(wolf.x - 12 + i * 9, wolf.y - 24, 7, 3);
+      context.fillRect(wolf.x - 14 + i * 10, wolf.y - 29, 8, 4);
     }
   }
 
@@ -250,7 +250,7 @@ export function createRenderer(canvas) {
     // Firelight cuts holes in the dark.
     for (const s of state.structures) {
       if (s.kind !== 'campfire' && s.kind !== 'signal') continue;
-      const r = s.kind === 'signal' ? 150 : 100;
+      const r = s.kind === 'signal' ? 170 : 125;
       const g = context.createRadialGradient(s.x, s.y, 6, s.x, s.y, r);
       g.addColorStop(0, 'rgba(255, 190, 80, 0.35)');
       g.addColorStop(1, 'rgba(255, 190, 80, 0)');
@@ -277,4 +277,4 @@ export function createRenderer(canvas) {
   resize();
   window.addEventListener('resize', resize);
   return { drawWorld, text, circle, resize, context, view: () => view };
-           }
+}
