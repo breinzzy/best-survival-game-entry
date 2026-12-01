@@ -1,6 +1,6 @@
 // ASHFALL LIGHT — a best-survival-game entry (Node 22, standard library
 // only). Nara survives five days on Pulau Karang; the staged rescue run
-// scores 6,940 points (S rank). The game is this directory's game/ folder, plain static files a
+// scores 7,400 points (S rank). The game is this directory's game/ folder, plain static files a
 // desktop browser loads offline (game/index.html and its ES modules, no
 // library and no network request), and the program hands it in: it copies
 // game/ and screenshots/ from beside this file to /output and writes
