@@ -43,13 +43,13 @@ export function drawHud(context, state, best) {
   bar(context, 196, 10, 170, 16, state.warmth / VITALS.warmthMax, '#ff7a3c', '🔥 WARM', state.warmth);
   bar(context, 196, 30, 170, 16, state.stamina / VITALS.staminaMax, '#4fc3f7', '⚡ STAM', state.stamina);
 
-  // Day / time, centre: label plus a sun dial.
+  // Day / time, centre: label plus a sun dial and day pips.
   context.fillStyle = PALETTE.text;
   context.font = `bold 19px ${FONT}`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillText(clockLabel(state.day, state.clock), 640, 22);
-  const dialX = 640; const dialY = 46;
+  const dialX = 640; const dialY = 42;
   context.strokeStyle = 'rgba(255,255,255,0.35)';
   context.lineWidth = 2;
   context.beginPath(); context.arc(dialX, dialY, 9, Math.PI, 0); context.stroke();
@@ -58,6 +58,12 @@ export function drawHud(context, state, best) {
   context.beginPath();
   context.arc(dialX + Math.cos(ang) * 9, dialY + Math.sin(ang) * 9, 4, 0, Math.PI * 2);
   context.fill();
+  for (let d = 1; d <= 5; d += 1) {
+    context.fillStyle = d <= state.day ? '#ffd23e' : 'rgba(255,255,255,0.25)';
+    context.beginPath();
+    context.arc(640 - 20 + (d - 1) * 10, 58, 3, 0, Math.PI * 2);
+    context.fill();
+  }
 
   // Objective, right.
   const day = DAYS[state.day - 1];
@@ -70,7 +76,8 @@ export function drawHud(context, state, best) {
   context.fillText(day.objective, FIELD.width - 14, 40);
   context.fillStyle = PALETTE.text;
   context.font = `bold 12px ${FONT}`;
-  context.fillText(`SCORE ${state.stats.score} · BEST ${best}`, FIELD.width - 14, 58);
+  const wolves = state.wolves.filter((w) => w.active).length;
+  context.fillText(`SCORE ${state.stats.score} · BEST ${best}${night ? ` · 🐺 ${wolves}` : ''}`, FIELD.width - 14, 58);
 
   // Message line under the strip.
   if (state.messageTimer > 0 && state.message) {
@@ -82,7 +89,6 @@ export function drawHud(context, state, best) {
     context.textAlign = 'center';
     context.fillText(state.message, FIELD.width / 2, 91);
   }
-
   // Build costs, bottom-left.
   context.textAlign = 'left';
   context.font = `bold 12px ${FONT}`;
@@ -102,7 +108,7 @@ export function drawHud(context, state, best) {
     void kind;
   }
 
-  // Inventory slots, bottom-right.
+  // Inventory slots, bottom-right: icon + count.
   let ix = FIELD.width - 14 - SLOTS.length * 74;
   for (const slot of SLOTS) {
     context.fillStyle = 'rgba(12,16,22,0.85)';
@@ -111,9 +117,13 @@ export function drawHud(context, state, best) {
     context.font = `10px ${FONT}`;
     context.textAlign = 'center';
     context.fillText(slot.label, ix + 34, FIELD.height - 42);
+    context.font = `13px ${FONT}`;
+    context.textAlign = 'left';
+    context.fillText(slot.icon, ix + 9, FIELD.height - 21);
     context.fillStyle = PALETTE.text;
-    context.font = `bold 19px ${FONT}`;
-    context.fillText(String(state.inventory[slot.key] ?? 0), ix + 34, FIELD.height - 22);
+    context.font = `bold 16px ${FONT}`;
+    context.textAlign = 'right';
+    context.fillText(String(state.inventory[slot.key] ?? 0), ix + 60, FIELD.height - 20);
     ix += 74;
   }
 
@@ -160,28 +170,30 @@ export function drawHud(context, state, best) {
   context.textAlign = 'center';
   context.fillText(tip, FIELD.width / 2, FIELD.height - 8);
 }
-
 function panel(context, title, lines, prompt, accent) {
-  const width = 640;
-  const height = 150 + lines.length * 30;
+  // Slim translucent card: the island shows through behind the text.
+  const width = 560;
+  const height = 118 + lines.length * 28;
   const x = (FIELD.width - width) / 2;
   const y = (FIELD.height - height) / 2;
-  context.fillStyle = PALETTE.panel;
+  context.fillStyle = 'rgba(12,16,22,0.82)';
   context.fillRect(x, y, width, height);
   context.strokeStyle = accent ?? PALETTE.panelEdge;
-  context.lineWidth = 3;
+  context.lineWidth = 2;
   context.strokeRect(x, y, width, height);
   context.fillStyle = accent ?? PALETTE.panelEdge;
-  context.font = `bold 34px ${FONT}`;
+  context.font = `bold 30px ${FONT}`;
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
-  context.fillText(title, FIELD.width / 2, y + 62);
+  context.fillText(title, FIELD.width / 2, y + 52);
+  context.fillStyle = accent ?? PALETTE.panelEdge;
+  context.fillRect(FIELD.width / 2 - 60, y + 64, 120, 3);
   context.fillStyle = PALETTE.text;
-  context.font = `16px ${FONT}`;
-  lines.forEach((line, i) => context.fillText(line, FIELD.width / 2, y + 102 + i * 30));
+  context.font = `14px ${FONT}`;
+  lines.forEach((line, i) => context.fillText(line, FIELD.width / 2, y + 92 + i * 28));
   context.fillStyle = PALETTE.fireCore;
-  context.font = `bold 16px ${FONT}`;
-  context.fillText(prompt, FIELD.width / 2, y + height - 26);
+  context.font = `bold 15px ${FONT}`;
+  context.fillText(prompt, FIELD.width / 2, y + height - 22);
 }
 
 export function drawTitle(context, best) {
@@ -203,8 +215,8 @@ export function drawDebrief(context, state, best, won) {
   const title = won ? 'RESCUED!' : 'THE ISLAND WINS';
   const lines = [
     `${grade.rank} — ${grade.line}`,
-    `Days survived: ${stats.daysSurvived} / 5 · Gathered: ${stats.gathered} · Built: ${stats.built} · Wolves down: ${stats.wolvesDown}`,
-    `Eaten: ${stats.eaten} · Traps sprung: ${stats.trapsSprung} · Pelts: ${state.inventory.pelt}`,
+    `Days survived: ${stats.daysSurvived} / 5 · Gathered: ${stats.gathered} · Built: ${stats.built}`,
+    `Wolves down: ${stats.wolvesDown} · Pelts: ${state.inventory.pelt} · Eaten: ${stats.eaten} · Traps: ${stats.trapsSprung}`,
     `SCORE ${stats.score} · BEST ${Math.max(best, stats.score)}`,
   ];
   panel(context, title, lines, 'Press Enter to play again', won ? PALETTE.good : PALETTE.danger);
